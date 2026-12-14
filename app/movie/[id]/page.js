@@ -7,7 +7,11 @@ import GradeBadge from '@/components/GradeBadge';
 
 // 빌드할 때 미리 만들어 둘 주소 목록: /movie/L25284, /movie/M26074000 ...
 export async function generateStaticParams() {
-  const movies = await getMovies();
+  const { movies } = await getMovies();
+
+  // 빈 배열이면 빌드 오류 → 극장 데이터를 못 받았을 때는 자리표시용 주소 하나 (없는 영화 화면)
+  if (movies.length === 0) return [{ id: 'placeholder' }];
+
   return movies.map((movie) => ({ id: movie.id }));
 }
 

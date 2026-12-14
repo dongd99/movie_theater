@@ -11,7 +11,7 @@ export async function GET(request) {
     return Response.json({ error: 'theater는 lotte 또는 megabox만 가능합니다.' }, { status: 400 });
   }
 
-  const movies = await getMovies();
+  const { movies } = await getMovies();
 
   const result = movies
     .filter((movie) => !theater || movie[theater] !== null)

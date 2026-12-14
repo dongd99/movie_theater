@@ -6,7 +6,7 @@ export const metadata = {
 };
 
 export default async function WishlistPage() {
-  const movies = await getMovies();
+  const { movies } = await getMovies();
 
   return (
     <main>

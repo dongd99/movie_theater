@@ -67,6 +67,11 @@ export default function MovieBoard({ movies }) {
     }
   }
 
+  // 빈 데이터: 극장에서 받은 영화가 한 편도 없을 때
+  if (movies.length === 0) {
+    return <p className="empty">현재 상영 정보가 없습니다. 잠시 뒤 다시 확인해 주세요.</p>;
+  }
+
   return (
     <section>
       <div className="summary">
