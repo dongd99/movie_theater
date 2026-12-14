@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import MovieCard from '@/components/MovieCard';
 import CompareTable from '@/components/CompareTable';
+import FailedNotice from '@/components/FailedNotice';
+import { useMovies } from '@/lib/useMovies';
 import { totalBookingRate, averageRating } from '@/lib/compare';
 import { loadWishlist, saveWishlist } from '@/lib/wishlist';
 
@@ -33,7 +35,10 @@ function matchShowing(movie, showing) {
   return true;
 }
 
-export default function MovieBoard({ movies }) {
+export default function MovieBoard({ movies: serverMovies, failed }) {
+  // 서버 목록 + (필요하면) 브라우저에서 받아 온 메가박스 목록
+  const { movies, megaboxStatus } = useMovies(serverMovies, failed);
+
   const [keyword, setKeyword] = useState('');
   const [genre, setGenre] = useState('전체');
   const [showing, setShowing] = useState('all');
@@ -69,11 +74,20 @@ export default function MovieBoard({ movies }) {
 
   // 빈 데이터: 극장에서 받은 영화가 한 편도 없을 때
   if (movies.length === 0) {
-    return <p className="empty">현재 상영 정보가 없습니다. 잠시 뒤 다시 확인해 주세요.</p>;
+    return (
+      <section>
+        <FailedNotice failed={failed} megaboxStatus={megaboxStatus} />
+        {megaboxStatus !== 'loading' && (
+          <p className="empty">현재 상영 정보가 없습니다. 잠시 뒤 다시 확인해 주세요.</p>
+        )}
+      </section>
+    );
   }
 
   return (
     <section>
+      <FailedNotice failed={failed} megaboxStatus={megaboxStatus} />
+
       <div className="summary">
         <div className="summary-item">전체 <b>{movies.length}</b>편</div>
         <div className="summary-item">두 극장 모두 상영 <b>{bothCount}</b>편</div>

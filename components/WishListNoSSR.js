@@ -8,6 +8,6 @@ const WishList = dynamic(() => import('@/components/WishList'), {
   loading: () => <p className="empty">찜 목록을 불러오는 중...</p>,
 });
 
-export default function WishListNoSSR({ movies }) {
-  return <WishList movies={movies} />;
+export default function WishListNoSSR({ movies, failed }) {
+  return <WishList movies={movies} failed={failed} />;
 }

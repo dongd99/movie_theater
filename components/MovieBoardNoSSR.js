@@ -8,6 +8,6 @@ const MovieBoard = dynamic(() => import('@/components/MovieBoard'), {
   loading: () => <p className="empty">비교판을 불러오는 중...</p>,
 });
 
-export default function MovieBoardNoSSR({ movies }) {
-  return <MovieBoard movies={movies} />;
+export default function MovieBoardNoSSR({ movies, failed }) {
+  return <MovieBoard movies={movies} failed={failed} />;
 }
