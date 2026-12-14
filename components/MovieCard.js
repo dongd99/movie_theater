@@ -2,8 +2,9 @@ import Link from 'next/link';
 import CompareStat from '@/components/CompareStat';
 import GradeBadge from '@/components/GradeBadge';
 import WishButton from '@/components/WishButton';
+import StarRating from '@/components/StarRating';
 
-export default function MovieCard({ movie, wished = false, onToggleWish }) {
+export default function MovieCard({ movie, wished = false, onToggleWish, myRating = 0, onRate }) {
   const { id, title, genre, grade, runtime, releaseDate, poster, lotte, megabox } = movie;
 
   return (
@@ -36,6 +37,11 @@ export default function MovieCard({ movie, wished = false, onToggleWish }) {
         <CompareStat label="예매율" lotte={lotte?.bookingRate} megabox={megabox?.bookingRate} unit="%" />
         <CompareStat label="순위" lotte={lotte?.rank} megabox={megabox?.rank} unit="위" digits={0} lowerIsBetter />
         <CompareStat label="관람평" lotte={lotte?.rating} megabox={megabox?.rating} />
+
+        <div className="my-rating">
+          <span className="stat-label">내 평점</span>
+          <StarRating rating={myRating} onChange={(n) => onRate(id, n)} />
+        </div>
 
         <div className="card-actions">
           {!lotte && <span className="only">메가박스 단독</span>}

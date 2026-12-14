@@ -6,6 +6,7 @@ import CompareTable from '@/components/CompareTable';
 import FailedNotice from '@/components/FailedNotice';
 import { loadWishlist, saveWishlist } from '@/lib/wishlist';
 import { useMovies } from '@/lib/useMovies';
+import { loadMyRatings, saveMyRatings, updateRating } from '@/lib/myRatings';
 
 export default function WishList({ movies: serverMovies, failed }) {
   // 서버 목록 + (필요하면) 브라우저에서 받아 온 메가박스 목록
@@ -15,6 +16,16 @@ export default function WishList({ movies: serverMovies, failed }) {
   useEffect(() => {
     saveWishlist(wishlist);
   }, [wishlist]);
+
+  const [myRatings, setMyRatings] = useState(() => loadMyRatings());
+
+  useEffect(() => {
+    saveMyRatings(myRatings);
+  }, [myRatings]);
+
+  function rateMovie(id, rating) {
+    setMyRatings(updateRating(myRatings, id, rating));
+  }
 
   // 파생 데이터: 찜한 id 중 지금 상영 목록에 있는 영화만
   const wishedMovies = movies.filter((movie) => wishlist.includes(movie.id));
@@ -52,7 +63,13 @@ export default function WishList({ movies: serverMovies, failed }) {
         <p className="notice">상영이 끝나 목록에서 빠진 영화가 {endedCount}편 있습니다.</p>
       )}
 
-      <CompareTable movies={wishedMovies} wishlist={wishlist} onToggleWish={removeWish} />
+      <CompareTable
+        movies={wishedMovies}
+        wishlist={wishlist}
+        onToggleWish={removeWish}
+        myRatings={myRatings}
+        onRate={rateMovie}
+      />
     </section>
   );
 }

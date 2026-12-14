@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { betterSide } from '@/lib/compare';
 import GradeBadge from '@/components/GradeBadge';
 import WishButton from '@/components/WishButton';
+import StarRating from '@/components/StarRating';
 
 // 롯데·메가박스 칸 한 쌍. 더 좋은 쪽에 win 표시
 function PairCells({ lotte, megabox, unit = '', digits = 1, lowerIsBetter = false }) {
@@ -16,7 +17,7 @@ function PairCells({ lotte, megabox, unit = '', digits = 1, lowerIsBetter = fals
   );
 }
 
-export default function CompareTable({ movies, wishlist, onToggleWish }) {
+export default function CompareTable({ movies, wishlist, onToggleWish, myRatings, onRate }) {
   return (
     <div className="table-wrap">
       <table className="compare-table">
@@ -27,6 +28,7 @@ export default function CompareTable({ movies, wishlist, onToggleWish }) {
             <th colSpan={2}>예매율</th>
             <th colSpan={2}>예매 순위</th>
             <th colSpan={2}>관람평</th>
+            <th rowSpan={2}>내 평점</th>
           </tr>
           <tr>
             <th className="lotte">롯데</th>
@@ -54,6 +56,12 @@ export default function CompareTable({ movies, wishlist, onToggleWish }) {
               <PairCells lotte={movie.lotte?.bookingRate} megabox={movie.megabox?.bookingRate} unit="%" />
               <PairCells lotte={movie.lotte?.rank} megabox={movie.megabox?.rank} unit="위" digits={0} lowerIsBetter />
               <PairCells lotte={movie.lotte?.rating} megabox={movie.megabox?.rating} />
+              <td>
+                <StarRating
+                  rating={myRatings[movie.id] ?? 0}
+                  onChange={(n) => onRate(movie.id, n)}
+                />
+              </td>
             </tr>
           ))}
         </tbody>

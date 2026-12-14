@@ -3,6 +3,7 @@
 import CompareStat from '@/components/CompareStat';
 import FailedNotice from '@/components/FailedNotice';
 import GradeBadge from '@/components/GradeBadge';
+import MyRatingBoxNoSSR from '@/components/MyRatingBoxNoSSR';
 import { useMovies } from '@/lib/useMovies';
 
 // 상세 화면. 서버가 메가박스를 못 받았으면 브라우저에서 받아 와 채운다
@@ -72,6 +73,9 @@ export default function MovieDetailView({ id, movies: serverMovies, failed }) {
               </span>
             )}
           </div>
+
+          <h2>내 평점</h2>
+          <MyRatingBoxNoSSR movieId={movie.id} />
 
           {synopsis && (
             <>

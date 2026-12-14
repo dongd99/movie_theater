@@ -7,6 +7,7 @@ import FailedNotice from '@/components/FailedNotice';
 import { useMovies } from '@/lib/useMovies';
 import { totalBookingRate, averageRating } from '@/lib/compare';
 import { loadWishlist, saveWishlist } from '@/lib/wishlist';
+import { loadMyRatings, saveMyRatings, updateRating } from '@/lib/myRatings';
 
 const SHOWINGS = [
   { key: 'all', label: '전체' },
@@ -19,6 +20,7 @@ const SORTS = [
   { key: 'booking', label: '예매율 합계순' },
   { key: 'rating', label: '관람평 평균순' },
   { key: 'release', label: '최신 개봉순' },
+  { key: 'mine', label: '내 평점순' },
 ];
 
 // 정렬 기준마다 비교 함수
@@ -53,6 +55,17 @@ export default function MovieBoard({ movies: serverMovies, failed }) {
     saveWishlist(wishlist);
   }, [wishlist]);
 
+  // 내 평점: { 영화 id: 별 개수 } — 찜 목록과 같은 방식으로 불러오고 저장
+  const [myRatings, setMyRatings] = useState(() => loadMyRatings());
+
+  useEffect(() => {
+    saveMyRatings(myRatings);
+  }, [myRatings]);
+
+  function rateMovie(id, rating) {
+    setMyRatings(updateRating(myRatings, id, rating));
+  }
+
   // 파생 데이터: state가 아니라 렌더링할 때마다 계산
   const genres = ['전체', ...new Set(movies.map((movie) => movie.genre))];
   const bothCount = movies.filter((movie) => movie.lotte && movie.megabox).length;
@@ -62,7 +75,14 @@ export default function MovieBoard({ movies: serverMovies, failed }) {
     .filter((movie) => matchShowing(movie, showing))
     .filter((movie) => movie.title.includes(keyword.trim()));
 
-  const sorted = [...filtered].sort(SORT_FUNCTIONS[sort]); // 원본을 바꾸지 않도록 복사 후 정렬
+  const ratedCount = Object.keys(myRatings).length;
+
+  // 내 평점순은 myRatings state가 필요해서 여기서 만든다 (평가 안 한 영화는 0점 취급)
+  const sortFunction =
+    sort === 'mine'
+      ? (a, b) => (myRatings[b.id] ?? 0) - (myRatings[a.id] ?? 0)
+      : SORT_FUNCTIONS[sort];
+  const sorted = [...filtered].sort(sortFunction); // 원본을 바꾸지 않도록 복사 후 정렬
 
   function toggleWish(id) {
     if (wishlist.includes(id)) {
@@ -92,6 +112,7 @@ export default function MovieBoard({ movies: serverMovies, failed }) {
         <div className="summary-item">전체 <b>{movies.length}</b>편</div>
         <div className="summary-item">두 극장 모두 상영 <b>{bothCount}</b>편</div>
         <div className="summary-item">찜 <b>{wishlist.length}</b>편</div>
+        <div className="summary-item">내가 평가 <b>{ratedCount}</b>편</div>
       </div>
 
       <input
@@ -149,11 +170,19 @@ export default function MovieBoard({ movies: serverMovies, failed }) {
               movie={movie}
               wished={wishlist.includes(movie.id)}
               onToggleWish={toggleWish}
+              myRating={myRatings[movie.id] ?? 0}
+              onRate={rateMovie}
             />
           ))}
         </div>
       ) : (
-        <CompareTable movies={sorted} wishlist={wishlist} onToggleWish={toggleWish} />
+        <CompareTable
+          movies={sorted}
+          wishlist={wishlist}
+          onToggleWish={toggleWish}
+          myRatings={myRatings}
+          onRate={rateMovie}
+        />
       )}
     </section>
   );
