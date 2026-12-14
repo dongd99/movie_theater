@@ -2,7 +2,7 @@ import { getMovies } from '@/lib/movies';
 import WishListNoSSR from '@/components/WishListNoSSR';
 
 export const metadata = {
-  title: '찜 목록', // → "찜 목록 | 무비 비교"
+  title: '찜 목록', // → "찜 목록 | 무:비교"
 };
 
 export default async function WishlistPage() {
