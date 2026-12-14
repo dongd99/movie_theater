@@ -1,17 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import StarRating from '@/components/StarRating';
-import { loadMyRatings, saveMyRatings, updateRating } from '@/lib/myRatings';
+import { useMyRatings, updateRating } from '@/lib/myRatings';
 
-// 상세 페이지용: 영화 한 편의 내 평점을 스스로 불러오고 저장한다
+// 상세 페이지용: 영화 한 편의 내 평점
+// 여기서 바꾼 값은 메인·찜 목록의 별점에도 바로 반영된다
 export default function MyRatingBox({ movieId }) {
-  const [myRatings, setMyRatings] = useState(() => loadMyRatings());
-
-  useEffect(() => {
-    saveMyRatings(myRatings);
-  }, [myRatings]);
-
+  const [myRatings, setMyRatings] = useMyRatings();
   const rating = myRatings[movieId] ?? 0;
 
   return (

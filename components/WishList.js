@@ -1,27 +1,19 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import CompareTable from '@/components/CompareTable';
 import FailedNotice from '@/components/FailedNotice';
-import { loadWishlist, saveWishlist } from '@/lib/wishlist';
+import { useWishlist } from '@/lib/wishlist';
 import { useMovies } from '@/lib/useMovies';
-import { loadMyRatings, saveMyRatings, updateRating } from '@/lib/myRatings';
+import { useMyRatings, updateRating } from '@/lib/myRatings';
 
 export default function WishList({ movies: serverMovies, failed }) {
   // 서버 목록 + (필요하면) 브라우저에서 받아 온 메가박스 목록
   const { movies, megaboxStatus } = useMovies(serverMovies, failed);
-  const [wishlist, setWishlist] = useState(() => loadWishlist());
 
-  useEffect(() => {
-    saveWishlist(wishlist);
-  }, [wishlist]);
-
-  const [myRatings, setMyRatings] = useState(() => loadMyRatings());
-
-  useEffect(() => {
-    saveMyRatings(myRatings);
-  }, [myRatings]);
+  // 찜 목록과 내 평점: localStorage에 저장되고, 다른 페이지에서 바꿔도 바로 반영된다
+  const [wishlist, setWishlist] = useWishlist();
+  const [myRatings, setMyRatings] = useMyRatings();
 
   function rateMovie(id, rating) {
     setMyRatings(updateRating(myRatings, id, rating));

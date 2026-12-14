@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import MovieCard from '@/components/MovieCard';
 import CompareTable from '@/components/CompareTable';
 import FailedNotice from '@/components/FailedNotice';
 import { useMovies } from '@/lib/useMovies';
 import { totalBookingRate, averageRating } from '@/lib/compare';
-import { loadWishlist, saveWishlist } from '@/lib/wishlist';
-import { loadMyRatings, saveMyRatings, updateRating } from '@/lib/myRatings';
+import { useWishlist } from '@/lib/wishlist';
+import { useMyRatings, updateRating } from '@/lib/myRatings';
 
 const SHOWINGS = [
   { key: 'all', label: '전체' },
@@ -47,20 +47,9 @@ export default function MovieBoard({ movies: serverMovies, failed }) {
   const [sort, setSort] = useState('booking');
   const [view, setView] = useState('card');
 
-  // 초기값 함수: 처음 한 번만 실행 → 저장된 찜 목록 불러오기
-  const [wishlist, setWishlist] = useState(() => loadWishlist());
-
-  // wishlist가 바뀔 때마다 localStorage에 저장
-  useEffect(() => {
-    saveWishlist(wishlist);
-  }, [wishlist]);
-
-  // 내 평점: { 영화 id: 별 개수 } — 찜 목록과 같은 방식으로 불러오고 저장
-  const [myRatings, setMyRatings] = useState(() => loadMyRatings());
-
-  useEffect(() => {
-    saveMyRatings(myRatings);
-  }, [myRatings]);
+  // 찜 목록과 내 평점: localStorage에 저장되고, 다른 페이지에서 바꿔도 바로 반영된다
+  const [wishlist, setWishlist] = useWishlist();
+  const [myRatings, setMyRatings] = useMyRatings();
 
   function rateMovie(id, rating) {
     setMyRatings(updateRating(myRatings, id, rating));
